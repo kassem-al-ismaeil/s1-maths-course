@@ -1102,6 +1102,34 @@ body.big .sheet { font-size: 19px; }
   .pcard { min-height: 76px; }
 }
 
+/* ===== References: long division ===== */
+.rfnames { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px 18px; font: 700 40px/1.1 var(--f-hand); font-variation-settings: "MONO" 1, "CASL" 1; }
+.rfnames > div { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--c, var(--ink)); }
+.rfnames > div span { font: 800 13px/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; border-top: 3px solid currentColor; padding-top: 6px; }
+.rfnames > i { font-style: normal; color: var(--muted); }
+.rfnames.rfrem { font-size: 28px; margin-top: 18px; align-items: flex-start; }
+.rfnames.rfrem > div:first-child b { color: var(--ink); }
+.rfcycle { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.rfcycle span { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 18px; }
+.rfcycle span small { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; }
+.rfcycle em { font-style: normal; color: var(--muted); font-weight: 800; font-size: 20px; }
+.rfcycle p { flex-basis: 100%; text-align: center; margin: 6px 0 0; color: var(--muted); font-weight: 700; }
+.rftable { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font: 700 20px/1.1 var(--f-hand); font-variation-settings: "MONO" 1, "CASL" 1; }
+.rftable span { display: flex; flex-direction: column; align-items: center; min-width: 46px; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; background: var(--surface); }
+.rftable span small { font: 700 11px/1.3 var(--f-body); color: var(--muted); }
+.rftable span:first-child { border: 0; background: none; color: var(--accent); justify-content: center; }
+.rfcalc { font: 700 22px/1.5 var(--f-hand); font-variation-settings: "MONO" 1, "CASL" 1; text-align: center; }
+.rfcalc b { color: var(--accent); }
+.rfcalc u { text-decoration-color: var(--pen); text-decoration-thickness: 3px; }
+.rfask { margin: 0; text-align: center; color: var(--muted); font-size: 17px; }
+#work .howto { margin-top: 10px; font-size: 14.5px; }
+@media (max-width: 560px) {
+  .rfnames { font-size: 30px; gap: 6px 12px; }
+  .rfnames.rfrem { font-size: 22px; }
+  .rfcycle span { font-size: 15px; padding: 8px 10px; }
+  .rfcalc { font-size: 18px; }
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FFF6E5">
@@ -4500,7 +4528,7 @@ const BOOK = {"u1": {"pages": ["<div class=\"tw grid\"><table class=\"grid\" sty
 const PAGEMETA = {
   u1: [
     { t: 'A. Definition: the natural numbers', k: ['natural'] },
-    { t: 'B. Operations: the names of the parts', k: ['names'] },
+    { t: 'B. Operations: the names of the parts', k: ['names'], r: ['ldsteps'] },
     { t: 'Operations · C. Comparing numbers', k: ['names', 'compare'] },
     { t: 'Number lines · Sequences and magic squares', k: ['sets', 'pyramid'] },
     { t: 'Pyramids · Make your own', k: ['pyramid'] },
@@ -4518,9 +4546,9 @@ const PAGEMETA = {
     { t: 'A. Definition: place value', k: ['placevalue'] },
     { t: 'B. The number line · C. Comparing', k: ['dline', 'dcompare'] },
     { t: 'Place value · D. Adding and subtracting', k: ['placevalue', 'daddsub'], x: ['Section D'] },
-    { t: 'E. Multiplying · F. Dividing', k: ['dmul', 'pow10', 'ddiv'], x: ['Section E', 'Section F'] },
-    { t: 'Task 2: written calculations', k: ['dmul', 'ddiv', 'dline', 'pow10'] },
-    { t: 'Word problems (Exercises 9–14)', k: ['dproblems'] },
+    { t: 'E. Multiplying · F. Dividing', k: ['dmul', 'pow10', 'ddiv'], x: ['Section E', 'Section F'], r: ['lddec', 'lddivdec'] },
+    { t: 'Task 2: written calculations', k: ['dmul', 'ddiv', 'dline', 'pow10'], r: ['lddivdec', 'ldnoend'] },
+    { t: 'Word problems (Exercises 9–14)', k: ['dproblems'], r: ['ldex'] },
     { t: 'G. Powers · H. Order of operations', k: ['powers', 'order'] },
     { t: 'Order of operations: examples', k: ['order'] },
     { t: 'Order of operations: practice', k: ['order'] },
@@ -4623,7 +4651,7 @@ function drawPage() {
       : `<div class="sheetwrap"><div class="sheet ${reveal ? 'bk-reveal' : ''}" id="sheet">${html}</div></div>`}
     <section class="learn" aria-label="Learn it"><h2><i aria-hidden="true"></i>Learn it with Dotty</h2>
       <p>Animated explanations, practice with new numbers, and every exercise worked out step by step.</p>
-      <div class="lgrid">${meta.k.filter(id => TOPICS[id]).map(id => { const x = TOPICS[id];
+      <div class="lgrid">${[...meta.k, ...(meta.r || [])].filter(id => TOPICS[id]).map(id => { const x = TOPICS[id];
         return `<div class="lcard" style="--cc:${secColor(x.unit, x.sec)}"><b>${x.title}</b><span>${x.desc}</span><div class="acts">
           ${x.solOnly ? '' : `<button class="btn primary" type="button" data-go="${id}" data-start="show">▶ Show me</button><button class="btn" type="button" data-go="${id}" data-start="try">✎ Try it</button>`}
           <button class="btn" type="button" data-go="${id}" data-start="sol">✓ Solutions</button></div></div>`; }).join('')}</div></section>
@@ -4757,6 +4785,7 @@ draw = () => {
   if (r.level === 'page') { stopPlay(); return drawPage(); }
   if (r.level === 'unit' && BOOK[r.unit]) { stopPlay(); return drawUnit2(); }
   draw0();
+  document.querySelectorAll('.backbk').forEach(x => x.remove());
   if (r.level === 'topic' && state.back) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn backbk'; b.textContent = '← ' + state.back.label;
     const tok = state.back.tok; b.onclick = () => nav(tok);
@@ -4777,6 +4806,280 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && r.page < N) nav(`${r.unit}-p${r.page + 1}`);
   if (e.key === 'ArrowLeft' && r.page > 1) nav(`${r.unit}-p${r.page - 1}`);
 });
+
+// =================== REFERENCES: long division, step by step (same content as the long-division handout) ===================
+// A plan of a division: ldivPlan() from the Explorer. o.rem = stop with a remainder, o.max = decimal places at most.
+const rfPlan = (a, d, o = {}) => { const P = ldivPlan(String(a), +d, o.rem ? 0 : (o.max ?? 6)); P.rmode = !!o.rem; return P; };
+const rfLeft = P => { const s = P.steps.at(-1); return s ? (s.zero ? s.cur : s.rem) : 0; };
+const rfFinalQ = P => { const l = rfLeft(P); return !l ? P.q : P.rmode ? `${P.q} R ${l}` : P.q + '…'; };
+// what happens in round k, told with the four steps
+function rfSay(s, P, k) {
+  const nx = P.steps[k + 1], ext0 = P.digits.length - P.ext; let t = '';
+  if (k === 0) {
+    const pre = s.q.slice(0, -1), before = P.digits.slice(0, s.j).join('');
+    if (pre) t += `${P.d} does not go into ${+before}, so the answer starts with <b>${pre}</b>. `;
+    else if (s.j > 0) t += `${P.d} does not go into ${P.digits[0]}, so we start with the first ${s.j + 1} digits: <b>${s.cur}</b>. `;
+    if (s.j >= ext0) t += 'Add a <b>0</b> at the end (it does not change the number) and bring it down. ';
+  }
+  t += s.zero ? `<b>Divide:</b> ${P.d} does not go into ${s.cur}, so write <b>0</b> in the answer.`
+    : `<b>Divide:</b> ${s.cur} ÷ ${P.d} = <b>${s.qd}</b>. <b>Multiply:</b> ${s.qd} × ${P.d} = ${s.prod}. <b>Subtract:</b> ${s.cur} − ${s.prod} = ${s.rem}.`;
+  if (nx) {
+    t += nx.j >= ext0 ? ` <b>Bring down</b> a <b>0</b> → ${nx.cur}. (No digits are left, but a 0 at the end of the decimal part does not change the number.)`
+      : ` <b>Bring down</b> the ${P.digits[nx.j]} → ${nx.cur}.`;
+    if (nx.point) t += ' It is the first digit after the decimal point, so write the <b>decimal point</b> in the answer.';
+  } else {
+    const l = s.zero ? s.cur : s.rem;
+    t += !l ? ' Nothing is left and there is nothing more to bring down: <b>finished</b>.'
+      : P.rmode ? ` There are no digits left, so <b>${l}</b> is the <b>remainder</b>.` : ' We stop here, because this division does not end.';
+  }
+  return t;
+}
+// the working as it stands after round k (rows only show the digits brought down so far)
+const rfCut = (P, k) => { const nx = P.steps[k + 1], lim = nx ? nx.j : P.steps[k].j;
+  return { ...P, rows: P.rows.map(r => { if (r.end <= lim) return r; const start = r.end - r.txt.length + 1;
+    return { ...r, txt: r.txt.slice(0, Math.max(0, lim - start + 1)), end: lim, bd: (r.bd || []).filter(i => i <= lim) }; }) }; };
+const rfBoard = (P, o) => ldivHTML(P, { layout: state.divL || 'eu', ...o });
+const rfSetup = (P, key, cap) => ({ key, cap, html: rfBoard(P, { rows: 0, q: '', qUpto: -1 }) });
+const rfDone = (P, key, cap) => ({ key, cap, html: rfBoard(P, { q: rfFinalQ(P) }) });
+const rfRounds = (P, key, cap) => P.steps.map((s, k) => { const nx = P.steps[k + 1];
+  return { h: s.zero ? 'Write a 0 in the answer' : `Round ${k + 1}: Divide, Multiply, Subtract${nx ? ', Bring down' : ''}`,
+    blk: { key, cap, html: rfBoard(rfCut(P, k), { rows: s.rowsUpTo, q: s.q + (nx && nx.point && !s.q.includes('.') ? '.' : ''), qUpto: s.qUpto, now: s.j }) },
+    say: rfSay(s, P, k) }; });
+const rfLines = P => [...P.steps.map((s, k) => rfSay(s, P, k)), `So <b>${P.dividend} ÷ ${P.d} = ${rfFinalQ(P)}</b>`];
+const rfFig = (a, d, o = {}) => { const P = rfPlan(a, d, o); return solFig(ldivHTML(P, { sm: true, q: rfFinalQ(P) }), rfLines(P)); };
+// rounding a quotient to n decimal places (P worked out to at least n + 1 places)
+const rfRound = (P, n) => { const [ip, fp = ''] = P.q.split('.'), f = (fp + '0'.repeat(n + 1)).slice(0, n + 1);
+  let v = Number(ip + f.slice(0, n)); if (+f[n] >= 5) v += 1; const s = String(v).padStart(n + 1, '0'); return n ? `${s.slice(0, -n)}.${s.slice(-n)}` : s; };
+
+// pictures for the lessons
+const rfNames = () => `<div class="rfnames"><div style="--c:#E8590C"><b>84</b><span>dividend</span></div><i>÷</i><div style="--c:#1971C2"><b>4</b><span>divisor</span></div><i>=</i><div style="--c:#2B8A3E"><b>21</b><span>quotient</span></div></div>
+  <div class="rfnames rfrem"><div><b>86 ÷ 4 = 21</b></div><div style="--c:#AE3EC9"><b>R 2</b><span>remainder</span></div></div>`;
+const rfCycle = () => `<div class="rfcycle">${['Divide', 'Multiply', 'Subtract', 'Bring down'].map((w, i) => `<span><small>${i + 1}</small>${w}</span>`).join('<em aria-hidden="true">→</em>')}
+  <p>↺ then back to 1, until there is nothing left to bring down</p></div>`;
+const rfTable = d => `<div class="rftable"><span>× ${d}</span>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<span><small>${i}</small>${i * d}</span>`).join('')}</div>`;
+const rfCalc = html => `<div class="rfcalc">${html}</div>`;
+const rfStepper = (steps, again, rule) => stepper({ paper: `${divSeg()}<div id="dv"></div>`, setup: () => wireDivSeg(again), rule, steps,
+  render: st => { $('dv').innerHTML = boardHTML(st); } });
+const RF_RULE = {
+  ldsteps: '<b>Rule.</b> Divide → Multiply → Subtract → Bring down, again and again. Check at the end: answer × divisor = dividend.',
+  ldcases: '<b>Rule.</b> If the divisor does not go, write <b>0</b> in the answer. What is left at the end is the remainder: answer × divisor + remainder = dividend.',
+  lddec: '<b>Rule.</b> Divide as with whole numbers. Write the decimal point in the answer as soon as you bring down the first digit after the point.',
+  ldzeros: '<b>Rule.</b> Something is left over but there are no digits left? Add a 0 and keep going: 9 = 9.0 = 9.00.',
+  lddivdec: '<b>Rule.</b> First make the divisor a whole number: move <b>both</b> decimal points the same number of places to the right.',
+  ldnoend: '<b>Rule.</b> To round to 1 decimal place, work out 2 decimal places, then round (5 or more: round up). If the same remainder comes back, the digits repeat.',
+};
+
+// ---------- Show me ----------
+function showRfSteps() {
+  const P1 = rfPlan('936', 4), P2 = rfPlan('156', 6);
+  rfStepper(boardSteps([
+    { h: 'The words we use', blks: [{ key: 'names', row: true, html: rfNames() }], say: 'In <b>84 ÷ 4 = 21</b>, 84 is the <b>dividend</b> (the number we share out), 4 is the <b>divisor</b> (the number we divide by) and 21 is the <b>quotient</b> (the answer). When something is left over at the end, it is the <b>remainder</b>: 86 ÷ 4 = 21 R 2.' },
+    { h: 'Four steps, again and again', drop: ['names'], blks: [{ key: 'cycle', row: true, html: rfCycle() }], say: 'Long division repeats four steps: <b>Divide, Multiply, Subtract, Bring down</b>. Then it starts again with the new number, until there is nothing left to bring down. To remember the order: <b>D</b>ad, <b>M</b>um, <b>S</b>ister, <b>B</b>rother.' },
+    { h: 'Example 1: 936 ÷ 4', drop: ['cycle'], blks: [qblk('q1', 'Calculate <b>936 ÷ 4</b> in writing.', 'Example 1'), rfSetup(P1, 'e1', '936 ÷ 4')], say: 'First <b>estimate</b>: 936 ÷ 4 ≈ 900 ÷ 4 = 225. We write the division on one line, as in the booklet, and do the working underneath.' },
+    ...rfRounds(P1, 'e1', '936 ÷ 4'),
+    { h: 'Check', blk: rfDone(P1, 'e1', '936 ÷ 4'), say: '936 ÷ 4 = <b>234</b>. Check with ×: 234 × 4 = 936 ✓. And 234 is close to our estimate of 225.' },
+    { h: 'Example 2: 156 ÷ 6', drop: ['q1', 'e1'], blks: [qblk('q2', 'Calculate <b>156 ÷ 6</b> in writing.', 'Example 2'), rfSetup(P2, 'e2', '156 ÷ 6')], say: 'Estimate: 156 ÷ 6 ≈ 150 ÷ 6 = 25. Look at the first digit: 1 is smaller than 6. Watch what we do.' },
+    ...rfRounds(P2, 'e2', '156 ÷ 6'),
+    { h: 'Check', blk: rfDone(P2, 'e2', '156 ÷ 6'), say: '156 ÷ 6 = <b>26</b>. Check: 26 × 6 = 156 ✓. We started with two digits, so the answer has only two digits.' },
+  ]), () => showRfSteps(), RF_RULE.ldsteps);
+}
+function showRfCases() {
+  const P1 = rfPlan('824', 4), P2 = rfPlan('7812', 21), P3 = rfPlan('157', 6, { rem: true });
+  rfStepper(boardSteps([
+    { h: 'Case 1: a zero in the answer', blks: [qblk('q1', 'Calculate <b>824 ÷ 4</b>.', 'Case 1'), rfSetup(P1, 'e1', '824 ÷ 4')], say: 'Estimate: 824 ÷ 4 ≈ 800 ÷ 4 = 200. Watch out for the middle digit!' },
+    ...rfRounds(P1, 'e1', '824 ÷ 4'),
+    { h: 'Check', blk: rfDone(P1, 'e1', '824 ÷ 4'), say: '824 ÷ 4 = <b>206</b>. Check: 206 × 4 = 824 ✓. Forgetting the 0 gives 26, and 26 × 4 = 104: far too small. The estimate (about 200) warns you too.' },
+    { h: 'Case 2: a two-digit divisor', drop: ['q1', 'e1'], blks: [qblk('q2', 'Calculate <b>7812 ÷ 21</b>.', 'Case 2'), { key: 't21', row: true, cap: 'The multiples of 21', html: rfTable(21) }, rfSetup(P2, 'e2', '7812 ÷ 21')], say: 'With a two-digit divisor, first write the multiples of 21 at the side. Then each <b>Divide</b> step is a quick look-up in the table. Estimate: 7812 ÷ 21 ≈ 8000 ÷ 20 = 400.' },
+    ...rfRounds(P2, 'e2', '7812 ÷ 21'),
+    { h: 'Check', blk: rfDone(P2, 'e2', '7812 ÷ 21'), say: '7812 ÷ 21 = <b>372</b>. Check: 372 × 21 = 7812 ✓' },
+    { h: 'Case 3: a remainder', drop: ['q2', 't21', 'e2'], blks: [qblk('q3', 'Calculate <b>157 ÷ 6</b>.', 'Case 3'), rfSetup(P3, 'e3', '157 ÷ 6')], say: 'Sometimes the division does not work out exactly. Then something is left over at the end: the <b>remainder</b>.' },
+    ...rfRounds(P3, 'e3', '157 ÷ 6'),
+    { h: 'Check', blk: rfDone(P3, 'e3', '157 ÷ 6'), say: '157 ÷ 6 = <b>26 R 1</b>. Check: 26 × 6 + 1 = 156 + 1 = 157 ✓ (BIDMAS: × before +). In “Adding zeros” you will see how to share out the remainder as well.' },
+  ]), () => showRfCases(), RF_RULE.ldcases);
+}
+function showRfDec() {
+  const P1 = rfPlan('244.44', 18), P2 = rfPlan('2.45', 5);
+  rfStepper(boardSteps([
+    { h: 'One new rule', blks: [{ key: 'rule', row: true, html: rfCalc('As soon as you bring down the <b>first digit after the decimal point</b>,<br>write the <b>decimal point</b> in the answer.') }], say: 'A decimal divided by a whole number works exactly like before. There is only one new rule: as soon as you bring down the first digit after the decimal point, write the <b>decimal point</b> in the answer. The point shows where the ones stop and the tenths begin.' },
+    { h: 'Example 1: 244.44 ÷ 18', drop: ['rule'], blks: [qblk('q1', 'The class fund holds <b>€244.44</b>. It is shared fairly among <b>18 pupils</b>. How much does each pupil get?', 'Example 1'), rfSetup(P1, 'e1', '244.44 ÷ 18')], say: 'Estimate: 244.44 ÷ 18 ≈ 240 ÷ 20 = 12, so each pupil gets about €12. The divisor 18 is a whole number, so we can start straight away.' },
+    ...rfRounds(P1, 'e1', '244.44 ÷ 18'),
+    { h: 'Check', blk: rfDone(P1, 'e1', '244.44 ÷ 18'), say: 'Each pupil gets <b>€13.58</b>. Check: 13.58 × 18 = 244.44 ✓' },
+    { h: 'Example 2: 2.45 ÷ 5', drop: ['q1', 'e1'], blks: [qblk('q2', 'Calculate <b>2.45 ÷ 5</b>.', 'Example 2'), rfSetup(P2, 'e2', '2.45 ÷ 5')], say: 'This time the divisor 5 does not even go into the ones digit 2. Watch how the answer starts.' },
+    ...rfRounds(P2, 'e2', '2.45 ÷ 5'),
+    { h: 'Check', blk: rfDone(P2, 'e2', '2.45 ÷ 5'), say: '2.45 ÷ 5 = <b>0.49</b>. Check: 0.49 × 5 = 2.45 ✓. When the dividend is smaller than the divisor, the answer is smaller than 1.' },
+  ]), () => showRfDec(), RF_RULE.lddec);
+}
+function showRfZeros() {
+  const P1 = rfPlan('9', 4), P2 = rfPlan('6.3', 6);
+  rfStepper(boardSteps([
+    { h: 'Zeros do not change a number', blks: [{ key: 'z', row: true, html: rfCalc('9 = 9.0 = 9.00 &nbsp; · &nbsp; 6.3 = 6.30') }], say: 'What if something is left over, but there are no digits left? Write a <b>0</b> after the last digit and keep dividing. This is allowed, because zeros at the end of the decimal part do not change a number.' },
+    { h: 'Example 1: 9 ÷ 4', drop: ['z'], blks: [qblk('q1', 'Calculate <b>9 ÷ 4</b> exactly.', 'Example 1'), rfSetup(P1, 'e1', '9 ÷ 4')], say: 'Without zeros we would get 9 ÷ 4 = 2 R 1. With zeros we can share out the remainder too. The grey zeros are the ones we add.' },
+    ...rfRounds(P1, 'e1', '9 ÷ 4'),
+    { h: 'Check', blk: rfDone(P1, 'e1', '9 ÷ 4'), say: '9 ÷ 4 = <b>2.25</b>. Check: 2.25 × 4 = 9 ✓. The remainder 1 has been shared out as well: 1 ÷ 4 = 0.25.' },
+    { h: 'Example 2: 6.3 ÷ 6', drop: ['q1', 'e1'], blks: [qblk('q2', 'Calculate <b>6.3 ÷ 6</b>.', 'Example 2'), rfSetup(P2, 'e2', '6.3 ÷ 6')], say: 'Watch the digit straight after the decimal point.' },
+    ...rfRounds(P2, 'e2', '6.3 ÷ 6'),
+    { h: 'Check', blk: rfDone(P2, 'e2', '6.3 ÷ 6'), say: '6.3 ÷ 6 = <b>1.05</b>. Check: 1.05 × 6 = 6.3 ✓. A common mistake is to forget the 0 and write 1.5, but 1.5 × 6 = 9.' },
+  ]), () => showRfZeros(), RF_RULE.ldzeros);
+}
+function showRfDivDec() {
+  const P1 = rfPlan('75.6', 6), P2 = rfPlan('180', 5);
+  rfStepper(boardSteps([
+    { h: 'Why we may move the points', blks: [{ key: 'why', row: true, html: rfCalc('6 ÷ 2 = <b>3</b><br>60 ÷ 20 = <b>3</b><br>600 ÷ 200 = <b>3</b>') }], say: 'Long division only works when the divisor is a whole number. But multiplying <b>both</b> numbers by the same number does not change the answer: 6 ÷ 2, 60 ÷ 20 and 600 ÷ 200 all equal 3.' },
+    { h: 'Example 1: 7.56 ÷ 0.6', drop: ['why'], blks: [qblk('q1', 'Calculate <b>7.56 ÷ 0.6</b>.', 'Example 1'), { key: 'c1', cap: 'Move both points 1 place', html: convHTML('7.56', '0.6', 1) }], say: '0.6 has <b>1</b> decimal place, so move both decimal points <b>1 place</b> to the right (× 10): 7.56 ÷ 0.6 = <b>75.6 ÷ 6</b>.' },
+    { h: 'Set it up', blk: rfSetup(P1, 'e1', '75.6 ÷ 6'), say: 'Now the divisor 6 is a whole number, so we divide as usual.' },
+    ...rfRounds(P1, 'e1', '75.6 ÷ 6'),
+    { h: 'Check', blk: rfDone(P1, 'e1', '75.6 ÷ 6'), say: '7.56 ÷ 0.6 = 75.6 ÷ 6 = <b>12.6</b>. Check with the original numbers: 12.6 × 0.6 = 7.56 ✓' },
+    { h: 'Example 2: 1.8 ÷ 0.05', drop: ['q1', 'c1', 'e1'], blks: [qblk('q2', 'How many 5-cent coins make €1.80? Calculate <b>1.8 ÷ 0.05</b>.', 'Example 2'), { key: 'c2', cap: 'Move both points 2 places', html: convHTML('1.8', '0.05', 2) }], say: '0.05 has <b>2</b> decimal places, so move both points <b>2 places</b> (× 100). 1.8 has only one decimal place, so we add a zero: 1.8 = 1.80 → <b>180</b>. So 1.8 ÷ 0.05 = <b>180 ÷ 5</b>.' },
+    { h: 'Set it up', blk: rfSetup(P2, 'e2', '180 ÷ 5'), say: 'Now divide 180 by 5.' },
+    ...rfRounds(P2, 'e2', '180 ÷ 5'),
+    { h: 'Check', blk: rfDone(P2, 'e2', '180 ÷ 5'), say: '1.8 ÷ 0.05 = <b>36</b>: 36 coins of 5 cents make €1.80. Check: 36 × 0.05 = 1.80 ✓. The answer is bigger than 1.8, because we divided by a number smaller than 1.' },
+  ]), () => showRfDivDec(), RF_RULE.lddivdec);
+}
+function showRfNoEnd() {
+  const P1 = rfPlan('10', 3, { max: 3 }), P2 = rfPlan('47.5', 7, { max: 2 });
+  rfStepper(boardSteps([
+    { h: 'Example 1: 10 ÷ 3', blks: [qblk('q1', 'Calculate <b>10 ÷ 3</b>.', 'Example 1'), rfSetup(P1, 'e1', '10 ÷ 3')], say: 'Some divisions never reach 0, however many zeros we add. Let us see what happens with 10 ÷ 3.' },
+    ...rfRounds(P1, 'e1', '10 ÷ 3'),
+    { h: 'It goes on forever', blk: rfDone(P1, 'e1', '10 ÷ 3'), say: 'Every round leaves <b>1</b>, and bringing down a 0 makes 10 again. So the 3s go on forever: 10 ÷ 3 = <b>3.333…</b> This is a <b>recurring decimal</b>. When you see the same remainder twice, the digits will repeat.' },
+    { h: 'Example 2: 47.5 ÷ 7', drop: ['q1', 'e1'], blks: [qblk('q2', 'Calculate <b>47.5 ÷ 7</b> to <b>1 decimal place</b>.', 'Example 2'), rfSetup(P2, 'e2', '47.5 ÷ 7')], say: 'To round to 1 decimal place, we work out <b>2</b> decimal places, then round.' },
+    ...rfRounds(P2, 'e2', '47.5 ÷ 7'),
+    { h: 'Round', blks: [rfDone(P2, 'e2', '47.5 ÷ 7'), { key: 'r2', row: true, html: rfCalc('6.7<u>8</u>… → the 2nd decimal digit is 8, and 8 ≥ 5, so round up → <b>≈ 6.8</b>') }], say: '47.5 ÷ 7 = 6.78… ≈ <b>6.8</b>. With money we round to 2 decimal places, which is whole cents: €10 ÷ 3 = €3.333… ≈ <b>€3.33</b>.' },
+  ]), () => showRfNoEnd(), RF_RULE.ldnoend);
+}
+
+// ---------- Try it: new numbers every time ----------
+const RF_TRY = {
+  ldsteps: () => { const d = ri(2, 9), q = ri(d < 5 ? 101 : 21, d < 5 ? 499 : 299); return /0/.test(String(q)) ? RF_TRY.ldsteps() : { a: String(q * d), d: String(d) }; },
+  ldcases: () => { const c = pick(['zero', 'two', 'rem']);
+    if (c === 'zero') { const d = ri(2, 9), q = ri(1, 9) * 100 + ri(1, 9); return { a: String(q * d), d: String(d), tip: 'Careful: one step will need a 0 in the answer.' }; }
+    if (c === 'two') { const d = ri(12, 35), q = ri(12, 99); return { a: String(q * d), d: String(d), tip: `Write the multiples of ${d} at the side first.` }; }
+    const d = ri(3, 9); let a; do { a = ri(50, 999); } while (a % d === 0); return { a: String(a), d: String(d), rem: true, tip: 'This one has a remainder. Write it with R, for example 26 R 1.' }; },
+  lddec: () => { const d = Math.random() < .7 ? ri(2, 9) : ri(11, 24), q = Math.random() < .25 ? rdec(0.1, 0.99, 2) : rdec(1, 40, ri(1, 2)), a = dMul(q, d);
+    return dpOf(a) && dpOf(a) >= dpOf(q) ? { a, d: String(d) } : RF_TRY.lddec(); },
+  ldzeros: () => { const d = pick([2, 4, 5, 8, 4, 8, 16, 25]), q = rdec(0.1, 12, ri(2, 3)), a = dMul(q, d);
+    return dpOf(a) < dpOf(q) ? { a, d: String(d) } : RF_TRY.ldzeros(); },
+  lddivdec: () => { const dv = pick(['0.2', '0.4', '0.5', '0.6', '0.8', '1.2', '1.5', '2.5', '0.25', '0.05', '0.15', '0.12', '3.2']), q = Math.random() < .6 ? String(ri(2, 40)) : rdec(1, 20, 1);
+    return { a: dMul(q, dv), d: dv, conv: dpOf(dv) }; },
+  ldnoend: () => { const d = pick([3, 6, 7, 9, 11, 12]), a = Math.random() < .5 ? String(ri(10, 99)) : rdec(1, 60, 1), n = pick([1, 2]);
+    return rfLeft(rfPlan(a, d, { max: 8 })) ? { a, d: String(d), round: n } : RF_TRY.ldnoend(); },
+};
+const RF_TIP = { ldsteps: 'Estimate first, then Divide → Multiply → Subtract → Bring down.', lddec: 'Write the point in the answer when you reach the decimal part.', ldzeros: 'No digits left but something left over? Add a 0.', lddivdec: 'First make the divisor a whole number by moving both points.', ldnoend: 'Work out one more decimal place than you need, then round.' };
+function tryRf(id) {
+  const g = RF_TRY[id](), k = g.conv || 0, A2 = k ? shiftPt(g.a, k) : g.a, D2 = k ? shiftPt(g.d, k) : g.d;
+  const P = rfPlan(A2, D2, { rem: g.rem, max: g.round ? g.round + 1 : 6 }), exact = g.round ? rfRound(P, g.round) : P.q, left = rfLeft(P);
+  view.innerHTML = desk(`<div class="bar" style="justify-content:space-between"><span class="subhead">Divide in writing</span>${scoreHTML()}</div>
+      <div class="bignum" style="font-size:clamp(30px,5.5vw,48px)">${g.a} ÷ ${g.d}</div>
+      ${g.round ? `<p class="rfask">Give the answer to <b>${g.round} decimal place${g.round > 1 ? 's' : ''}</b>.</p>` : ''}
+      <div class="ansrow"><label for="ans">${g.round ? '≈' : '='}</label><input class="num" id="ans" inputmode="${g.rem ? 'text' : 'decimal'}" autocomplete="off" ${g.rem ? 'placeholder="26 R 1"' : ''}><button class="btn primary" id="chk">Check</button></div>
+      <div class="feedback idle" id="fb" role="status">${g.tip || RF_TIP[id]}</div>
+      <div class="controls"><button class="btn" id="hint">Show the working</button><button class="btn primary" id="next">New calculation</button></div>`,
+    `<h2>Working</h2><div id="work"><p class="more" style="margin:0">The working appears here when you check your answer.</p></div>
+     <div class="rule">${RF_RULE[id]}</div>`);
+  let done = false;
+  const work = () => { $('work').innerHTML = divSeg() + (k ? convHTML(g.a, g.d, k) : '') + ldivHTML(P, { sm: true, q: rfFinalQ(P) })
+      + (g.round ? rfCalc(`${P.q}… ≈ <b>${exact}</b>`) : '') + `<ol class="howto">${rfLines(P).map(l => `<li>${l}</li>`).join('')}</ol>`;
+    wireDivSeg(work); };
+  const chk = () => { if (done) return; const raw = $('ans').value.trim(); let ok, v;
+    if (g.rem) { const m = /^(\d+)\s*(?:r|rem|remainder)\.?\s*(\d+)$/i.exec(raw);
+      if (!m) { fbSet('fb', 'bad', 'Write the answer with R, for example <b>26 R 1</b>.'); return; }
+      ok = +m[1] === +P.q && +m[2] === left; v = [+m[1], +m[2]]; }
+    else { v = cleanIn(raw); if (!validDec(v)) { fbSet('fb', 'bad', 'Please type a number, with a decimal point if needed.'); return; } ok = dCmp(v, exact) === 0; }
+    work();
+    if (ok) { done = true; bump();
+      fbSet('fb', 'ok', g.rem ? `Correct: ${g.a} ÷ ${g.d} = ${P.q} R ${left}. Check: ${P.q} × ${g.d} + ${left} = ${g.a} ✓`
+        : g.round ? `Correct: ${g.a} ÷ ${g.d} = ${P.q}… ≈ ${exact}` : `Correct: ${g.a} ÷ ${g.d} = ${exact}. Check: ${exact} × ${g.d} = ${g.a} ✓`); }
+    else fbSet('fb', 'bad', g.rem ? `Not quite: ${v[0]} × ${g.d} + ${v[1]} = ${v[0] * +g.d + v[1]}, but it should be ${g.a}. Look at the working.`
+      : g.round ? `Not quite. Work out ${g.round + 1} decimal places, then round. Look at the working.`
+      : `Not quite. Check your answer: ${v} × ${g.d} = ${dMul(v, g.d)}, but it should be ${g.a}. Look at the working.`); };
+  $('chk').onclick = chk; $('ans').onkeydown = e => { if (e.key === 'Enter') chk(); };
+  $('hint').onclick = work; $('next').onclick = () => tryRf(id); $('ans').focus({ preventScroll: true });
+}
+
+// ---------- Solutions: the 10 exercises of the handout ----------
+const rfAbc = i => 'abcd'[i] + ')';
+const rfSet = (list, o = {}) => list.map(([a, d], i) => ({ h: `${rfAbc(i)} ${a} ÷ ${d}`, html: rfFig(a, d, o) }));
+const RFX = {
+  e1: { ref: 'Ex 1', title: 'Whole numbers', think: 'Estimate first. Then Divide → Multiply → Subtract → Bring down.',
+    steps: rfSet([['672', 3], ['1236', 4], ['864', 24], ['5915', 35]]),
+    items: [{ q: 'a) 672 ÷ 3', a: '224', w: '224 × 3 = 672' }, { q: 'b) 1236 ÷ 4', a: '309', w: 'a 0 in the answer' }, { q: 'c) 864 ÷ 24', a: '36', w: '36 × 24 = 864' }, { q: 'd) 5915 ÷ 35', a: '169', w: '169 × 35 = 5915' }] },
+  e2: { ref: 'Ex 2', title: 'With a remainder', think: 'When no digits are left, what is left over is the remainder. Check: answer × divisor + remainder = dividend.',
+    steps: rfSet([['389', 6], ['1000', 7]], { rem: true }),
+    items: [{ q: 'a) 389 ÷ 6', a: '64 R 5', w: '64 × 6 + 5 = 389' }, { q: 'b) 1000 ÷ 7', a: '142 R 6', w: '142 × 7 + 6 = 1000' }] },
+  e3: { ref: 'Ex 3', title: 'A decimal divided by a whole number', think: 'Write the decimal point in the answer as soon as you bring down the first digit after the point.',
+    steps: rfSet([['8.46', 3], ['18.48', 6], ['4.56', 8], ['97.92', 32]]),
+    items: [{ q: 'a) 8.46 ÷ 3', a: '2.82' }, { q: 'b) 18.48 ÷ 6', a: '3.08', w: 'a 0 straight after the point' }, { q: 'c) 4.56 ÷ 8', a: '0.57', w: 'starts with 0.' }, { q: 'd) 97.92 ÷ 32', a: '3.06', w: '32 does not go into 19' }] },
+  e4: { ref: 'Ex 4', title: 'Add zeros until the division ends', think: 'No digits left but something left over? Add a 0: 7 = 7.00.',
+    steps: rfSet([['7', 4], ['3', 8], ['13.8', 8], ['0.9', 12]]),
+    items: [{ q: 'a) 7 ÷ 4', a: '1.75' }, { q: 'b) 3 ÷ 8', a: '0.375' }, { q: 'c) 13.8 ÷ 8', a: '1.725' }, { q: 'd) 0.9 ÷ 12', a: '0.075', w: '0.0 first: 12 does not go into 9' }] },
+  e5: { ref: 'Ex 5', title: 'Dividing by a decimal', think: 'Count the decimal places of the divisor and move both points that many places to the right.',
+    steps: [['9.6', '0.4'], ['2.85', '0.15'], ['6', '0.25'], ['0.144', '1.2']].map(([a, d], i) => { const k = dpOf(d), A = shiftPt(a, k), D = shiftPt(d, k);
+      return { h: `${rfAbc(i)} ${a} ÷ ${d} = ${A} ÷ ${D}`, html: convHTML(a, d, k) + rfFig(A, D) }; }),
+    items: [{ q: 'a) 9.6 ÷ 0.4', a: '24', w: '96 ÷ 4' }, { q: 'b) 2.85 ÷ 0.15', a: '19', w: '285 ÷ 15' }, { q: 'c) 6 ÷ 0.25', a: '24', w: '600 ÷ 25' }, { q: 'd) 0.144 ÷ 1.2', a: '0.12', w: '1.44 ÷ 12' }] },
+  e6: { ref: 'Ex 6', title: 'Divisions that do not end', think: 'Work out one decimal place more than you need, then round: 5 or more → round up.',
+    steps: [['20', 3, 2], ['25.4', 7, 1], ['5', 6, 2]].map(([a, d, n], i) => { const P = rfPlan(a, d, { max: n + 1 });
+      return { h: `${rfAbc(i)} ${a} ÷ ${d}, to ${n} decimal place${n > 1 ? 's' : ''}`, html: rfFig(a, d, { max: n + 1 }) + `<div class="calc">${P.q}… → <span class="hl">≈ ${rfRound(P, n)}</span></div>` }; }),
+    items: [{ q: 'a) 20 ÷ 3', a: '6.666… ≈ 6.67', w: 'the remainder 2 keeps coming back' }, { q: 'b) 25.4 ÷ 7', a: '3.62… ≈ 3.6' }, { q: 'c) 5 ÷ 6', a: '0.833… ≈ 0.83', w: 'the remainder 2 keeps coming back' }] },
+  e7: { ref: 'Ex 7', title: 'Spot the mistake', q: 'Tom: 2436 ÷ 4 = 69 · Lea: 7.2 ÷ 0.8 = 0.9 · Sam: 4.2 ÷ 4 = 1.5. Find each mistake and correct it.',
+    steps: [{ h: 'Tom: 2436 ÷ 4', html: rfFig('2436', 4) + '<p class="snote">Tom forgot the <b>0</b> in the answer: 4 does not go into 3. Check his answer: 69 × 4 = 276, far from 2436.</p>' },
+      { h: 'Lea: 7.2 ÷ 0.8 = 72 ÷ 8', html: convHTML('7.2', '0.8', 1) + rfFig('72', 8) + '<p class="snote">Lea moved only the point of the divisor (she worked out 7.2 ÷ 8). Both points must move. Check: 9 × 0.8 = 7.2 ✓</p>' },
+      { h: 'Sam: 4.2 ÷ 4', html: rfFig('4.2', 4) + '<p class="snote">Sam forgot the <b>0</b> straight after the point. Check his answer: 1.5 × 4 = 6, not 4.2.</p>' }],
+    items: [{ q: 'Tom', a: '2436 ÷ 4 = 609' }, { q: 'Lea', a: '7.2 ÷ 0.8 = 9' }, { q: 'Sam', a: '4.2 ÷ 4 = 1.05' }] },
+  e8: { ref: 'Ex 8', title: 'Bigger or smaller than 12?', q: 'Without calculating: is each answer bigger or smaller than 12?',
+    think: 'Dividing by a number <b>smaller than 1</b> gives a <b>bigger</b> answer. Dividing by a number <b>bigger than 1</b> gives a <b>smaller</b> answer.',
+    items: [{ q: 'a) 12 ÷ 0.5', a: 'bigger (24)', w: '0.5 < 1' }, { q: 'b) 12 ÷ 4', a: 'smaller (3)', w: '4 > 1' }, { q: 'c) 12 ÷ 1.5', a: 'smaller (8)', w: '1.5 > 1' }, { q: 'd) 12 ÷ 0.01', a: 'bigger (1200)', w: '0.01 < 1' }] },
+  e9: { ref: 'Ex 9', title: 'Same answer as 3.6 ÷ 0.9?', q: 'Which divisions have the same answer as 3.6 ÷ 0.9?',
+    think: '3.6 ÷ 0.9 = 36 ÷ 9 = 4. The answer stays the same when <b>both</b> numbers are multiplied or divided by the same number.',
+    items: [{ q: 'a) 36 ÷ 9', a: 'yes, 4', w: 'both × 10' }, { q: 'b) 360 ÷ 90', a: 'yes, 4', w: 'both × 100' }, { q: 'c) 36 ÷ 0.9', a: 'no, 40', w: 'only the dividend moved' }, { q: 'd) 0.36 ÷ 0.09', a: 'yes, 4', w: 'both ÷ 10' }] },
+  e10: { ref: 'Ex 10', title: 'Word problems', q: 'Write the division, calculate it in writing, and answer in a full sentence.',
+    steps: [{ h: '1) €150 shared by 24 pupils: 150 ÷ 24', html: rfFig('150', 24) + '<p class="snote">Each pupil gets <b>€6.25</b>.</p>' },
+      { h: '2) 3.75 m of ribbon in pieces of 0.25 m: 3.75 ÷ 0.25 = 375 ÷ 25', html: convHTML('3.75', '0.25', 2) + rfFig('375', 25) + '<p class="snote">There are <b>15 pieces</b>.</p>' },
+      { h: '3) 2.5 litres in glasses of 0.2 litres: 2.5 ÷ 0.2 = 25 ÷ 2', html: convHTML('2.5', '0.2', 1) + rfFig('25', 2) + '<p class="snote">12.5 glasses, so <b>12 glasses</b> can be filled completely (half a glass is left).</p>' },
+      { h: '4) 6 yoghurts for €2.70: 2.70 ÷ 6', html: rfFig('2.70', 6) + '<p class="snote">One yoghurt costs <b>€0.45</b>.</p>' },
+      { h: '5) 341.6 km on 28 litres: 341.6 ÷ 28', html: rfFig('341.6', 28) + '<p class="snote">The car travels <b>12.2 km</b> on 1 litre.</p>' }],
+    items: [{ q: '1) prize', a: '€6.25' }, { q: '2) ribbon', a: '15 pieces' }, { q: '3) juice', a: '12 full glasses' }, { q: '4) yoghurt', a: '€0.45' }, { q: '5) car', a: '12.2 km per litre' }] },
+};
+SOL.ldsteps = [RFX.e1]; SOL.ldcases = [RFX.e2, RFX.e7]; SOL.lddec = [RFX.e3]; SOL.ldzeros = [RFX.e4];
+SOL.lddivdec = [RFX.e5, RFX.e8, RFX.e9]; SOL.ldnoend = [RFX.e6]; SOL.ldex = Object.values(RFX);
+
+// ---------- the References unit ----------
+const SECTIONS_REF = [
+  { id: 'A', name: 'Long division: whole numbers', topics: [
+    { id: 'ldsteps', title: 'The four steps', show: showRfSteps, try: () => tryRf('ldsteps'), desc: 'Divide, Multiply, Subtract, Bring down: 936 ÷ 4 and 156 ÷ 6.' },
+    { id: 'ldcases', title: 'Zeros, two-digit divisors, remainders', show: showRfCases, try: () => tryRf('ldcases'), desc: 'A 0 in the answer (824 ÷ 4), dividing by 21, and 157 ÷ 6 = 26 R 1.' }] },
+  { id: 'B', name: 'Long division: decimals', topics: [
+    { id: 'lddec', title: 'A decimal ÷ a whole number', show: showRfDec, try: () => tryRf('lddec'), desc: 'Write the point in the answer when you reach it: 244.44 ÷ 18 and 2.45 ÷ 5.' },
+    { id: 'ldzeros', title: 'Adding zeros', show: showRfZeros, try: () => tryRf('ldzeros'), desc: 'Keep going until it ends: 9 ÷ 4 = 2.25 and 6.3 ÷ 6 = 1.05.' },
+    { id: 'lddivdec', title: 'Dividing by a decimal', show: showRfDivDec, try: () => tryRf('lddivdec'), desc: 'Move both decimal points: 7.56 ÷ 0.6 and 1.8 ÷ 0.05.' },
+    { id: 'ldnoend', title: 'Divisions that do not end', show: showRfNoEnd, try: () => tryRf('ldnoend'), desc: 'Recurring decimals and rounding: 10 ÷ 3 and 47.5 ÷ 7.' }] },
+  { id: 'CO', name: 'Exercises', mark: '✓', topics: [
+    { id: 'ldex', title: 'Long division: Exercises 1–10', solOnly: true, desc: 'All 10 exercises of the long-division handout, worked out step by step.' }] },
+];
+const REFU = { id: 'u4', n: 4, title: 'References', ready: true, ref: true, sections: SECTIONS_REF,
+  blurb: 'Look-up lessons for every unit. Long division step by step: whole numbers, decimals, dividing by a decimal and divisions that do not end, with exercises.' };
+UNITS.push(REFU);
+SECTIONS_REF.forEach(s => s.topics.forEach(t => { TOPICS[t.id] = { ...t, sol: () => renderSolutions(t.id), sec: s, unit: REFU }; }));
+UNIT_ICON[4] = '÷ ✓'; UCOL.push('#5F3DC4'); SEC_ICON.u4 = { A: '÷', B: '0.5 ÷', CO: '✓' };
+
+// "Unit 4" is not a booklet: call it "References" everywhere
+{
+  const drawR = draw;
+  const swap = (el, a, b) => { if (!el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (a.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(a, b); };
+  draw = () => {
+    drawR();
+    const r = state.route, t = r.level === 'topic' ? TOPICS[r.topic] : null, u = t ? t.unit : UNITS.find(x => x.id === r.unit);
+    if (r.level === 'home') {
+      const i = UNITS.indexOf(REFU), card = view.querySelectorAll('.ucard')[i];
+      if (card) { const b = card.querySelector('.badge'); if (b) b.textContent = 'All units'; }
+      const ri4 = $('rnav').querySelectorAll('.ritem')[i]; if (ri4) { const ic = ri4.querySelector('i'); if (ic) ic.textContent = '÷'; }
+      return;
+    }
+    if (!u || !u.ref) return;
+    swap($('crumbs'), /Unit 4/g, 'References'); swap($('eyebrow'), /Unit 4/g, 'References');
+    swap($('rnav'), /Unit 4 · References/g, 'References'); swap($('rnav'), /^Unit 4$/, 'For all units');
+    if (r.level === 'unit') { const p = view.querySelector('.intro'); if (p) p.textContent = 'Look-up lessons you can use with every unit. Choose a section.'; }
+    $('foot').textContent = `${FOOT} Reference lesson: long division, as in the S1 booklets and the long-division handout.`;
+  };
+}
 
 route();
 })();
